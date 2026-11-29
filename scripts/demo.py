@@ -1,7 +1,6 @@
 """
 Dự án: Tối ưu hóa chi phí bảo trì dự đoán hệ thống khí nén xe tải Scania APS (UCI 421)
 Học phần: Nhập môn Tối ưu hóa — Khoa Công nghệ Thông tin, Trường Đại học Văn Lang
-Sinh viên thực hiện: Huỳnh Phúc (MSSV: 2474802010314)
 Mục đích: Script demo bảo vệ đồ án cá nhân (5–7 phút) và kiểm tra tính toàn vẹn kết quả đã nghiệm thu.
 Nguyên tắc vận hành:
   - CHẾ ĐỘ ĐỌC KẾT QUẢ LƯU TRỮ (STRICTLY READ-ONLY, SAVED-RESULTS PRESENTATION).
@@ -34,6 +33,9 @@ G10_CONFIG_PATH = BASE_DIR / "configs" / "scania" / "g10_evaluation.json"
 G4_RUN_DIR = BASE_DIR / "results" / "scania_aps" / "g4" / "scania_g4_b2_real_002"
 PHASE2_RUN_DIR = BASE_DIR / "results" / "scania_aps" / "phase2" / "scania_phase2_rf_optuna_002"
 G10_RUN_DIR = BASE_DIR / "results" / "scania_aps" / "g10" / "scania_g10_official_test_003"
+
+DEFAULT_RF_DIR = BASE_DIR / "results/scania_aps/rf_supplement/default_rf_20261127_02"
+DEFAULT_RF_METRICS = DEFAULT_RF_DIR / "metrics.json"
 
 # Các tệp dữ liệu thực nghiệm cốt lõi
 G4_METRICS_PATH = G4_RUN_DIR / "baseline_metrics.json"
@@ -184,6 +186,29 @@ def validate_policy_metrics(
             raise DemoIntegrityError(
                 f"[SAI TỶ LỆ TIẾT KIỆM] {context}: saving_pct={metrics['saving_pct']} lệch so với {exp_pct:.4f}."
             )
+
+
+def load_default_rf_baselines(evidence: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Đọc và kiểm chứng hai chính sách RF mặc định trên cùng tập Validation."""
+    manifest = load_json_artifact(DEFAULT_RF_DIR / "manifest.json", "Manifest RF mặc định")
+    payload = DEFAULT_RF_METRICS.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != manifest["metrics.json"]:
+        raise DemoIntegrityError("SHA-256 sai lệch ở kết quả RF mặc định.")
+    metrics = json.loads(payload)
+    params = metrics["parameters"]
+    if not metrics["validation_only"] or params["class_weight"] is not None:
+        raise DemoIntegrityError("Phạm vi hoặc trọng số lớp của RF mặc định sai lệch.")
+    rows = []
+    for key, label in (
+        ("default_0_5", "RF mặc định"),
+        ("default_optimized_threshold", "RF mặc định + quét ngưỡng"),
+    ):
+        row = metrics["policies"][key]
+        validate_policy_metrics(row, evidence["cost_fp_unit"], evidence["cost_fn_unit"], label)
+        if any(row[field] != evidence["p2_best"][field] for field in ("N", "P", "K")):
+            raise DemoIntegrityError(f"Phân vùng Validation của {label} không khớp.")
+        rows.append({**row, "baseline_id": label, "policy_id": key})
+    return rows
 
 
 def verify_manifest_group(
@@ -453,6 +478,15 @@ def step_2_baselines(ev: Dict[str, Any]) -> None:
     )
 
 
+def print_default_rf_baselines(rows: List[Dict[str, Any]]) -> None:
+    print("  RF mặc định bổ sung trên cùng Validation:")
+    for row in rows:
+        print(
+            f"    {row['baseline_id']} (tau = {row['threshold']:.1f}): "
+            f"{int(row['total_cost']):,} đơn vị, M = {int(row['M']):,}/{int(row['K']):,}."
+        )
+
+
 def step_3_phase2_optimization(ev: Dict[str, Any]) -> None:
     cfg = ev["phase2_cfg"]
     sp = cfg["search_space"]
@@ -611,7 +645,10 @@ def step_4_official_test_g10(ev: Dict[str, Any]) -> None:
     print("     đa hạt giống; chi phí 10*FP + 500*FN và trần công suất 10% là mô hình benchmark tĩnh.")
 
 
-def print_speaker_notes(ev: Dict[str, Any]) -> None:
+def print_speaker_notes(ev: Dict[str, Any], rf_rows: List[Dict[str, Any]]) -> None:
+    rf_default, rf_swept = rf_rows
+    rf_default_cost = int(rf_default["total_cost"])
+    rf_swept_cost = int(rf_swept["total_cost"])
     b2_cost = int(ev["b2_sec"]["total_cost"])
     p2_best = ev["p2_best"]
     tm = ev["g10_test"]
@@ -638,22 +675,25 @@ def print_speaker_notes(ev: Dict[str, Any]) -> None:
      tiền xử lý chỉ fit trên Train để tránh rò rỉ dữ liệu.
    - Trên tập Validation, mô hình cơ sở tốt nhất là Logistic Regression (B2) tại ngưỡng lý thuyết Bayes
      tau = 10/510 ≈ 0.0196, đạt chi phí {b2_cost:,} đơn vị (M = {int(ev['b2_sec']['M'])} <= 1.200).
+   - Cùng một RF mặc định, tau=0.5 có chi phí {rf_default_cost:,}, quét ngưỡng chọn tau={rf_swept['threshold']:.1f}
+     cho chi phí {rf_swept_cost:,} (M = {int(rf_swept['M'])}), thấp nhất trong các chính sách so sánh trên Validation.
 
 3. Phút 2:15 – 4:15 | Tối ưu hóa Phase 2 & Phân tích đánh đổi, độ nhạy (Slide 7)
    - Chạy 20 trials Optuna TPE (max_features in [0.20, 0.50], n_estimators in [20, 60], max_depth in [4, 12],
      min_samples_split in [2, 10]); mỗi trial đánh giá toàn bộ ngưỡng ứng viên xác suất duy nhất trên Validation.
-   - Nghiệm khả thi tốt nhất quan sát được ở Trial 16 (tau* = {tau_star:.4f}) đạt chi phí {val_cost:,} đơn vị,
+   - Trong 20 trial Optuna, Trial 16 có chi phí khả thi thấp nhất là {val_cost:,} tại tau* = {tau_star:.4f},
      M = {val_m} <= 1.200, giảm 38.12% chi phí so với B2 ({b2_cost:,}).
    - Trên lưới 101 điểm của Trial 16: chỉ tau <= 0.04 mới vượt trần 1.200 xe (tau=0.04 có M=1.314; tau=0.05
-     có M=1.195 đã khả thi); vùng [0.20, 0.32] giữ chi phí [6.350; 7.050], còn từ tau >= 0.33 chi phí tăng dốc
+     có M=1.195 đã khả thi); vùng [0.20, 0.32] giữ chi phí [6.350; 7.050], còn tại tau = 0.33, 0.34 và 0.35, chi phí tăng
      (7.290 -> 8.230 -> 8.670) do số ca bỏ sót FN tăng.
 
 4. Phút 4:15 – 6:00 | Đánh giá độc lập Official Test (Gate G10) & Hạn chế nghiên cứu (Slide 8)
    - Khóa cấu hình Trial 16, refit xác định 1 lần trên Train 48k (kiểm tra khớp lại kết quả Validation) và
      đánh giá 1 lần trên 16.000 mẫu Official Test: đạt chi phí {test_cost:,} đơn vị, tiết kiệm {test_saving:.2f}%
      so với B0 (187.500), Recall đạt {test_recall:.2f}% (357/375 ca lỗi), M = {test_m} <= 1.600.
-   - Nêu rõ giới hạn: thực nghiệm dùng 1 seed cố định (seed=42), chưa tách riêng baseline Random Forest mặc định,
-     không lưu file mô hình .joblib nên bản demo trình bày kết quả thực nghiệm đã lưu và kiểm tra mã băm SHA-256."""
+   - G10 dùng Trial 16 đã khóa. Kết quả {rf_swept_cost:,} của RF mặc định chỉ có trên Validation.
+     Hai RF khác trọng số lớp, siêu tham số và ngân sách fit. Thực nghiệm một seed chưa tách tác động riêng của TPE.
+     Terminal đọc số đã lưu. Web Demo dùng checkpoint refit bổ sung cho lô CSV."""
     )
 
 
@@ -673,11 +713,12 @@ def main() -> int:
             ok = verify_all_artifact_checksums(verbose=True)
             return 0 if ok else 1
 
+        rf_rows = load_default_rf_baselines(ev)
         if args.notes:
             ok = verify_all_artifact_checksums(verbose=False)
             if not ok:
                 raise DemoIntegrityError("Phát hiện sai lệch mã băm SHA-256 trong các tệp kết quả gốc.")
-            print_speaker_notes(ev)
+            print_speaker_notes(ev, rf_rows)
             return 0
 
         if args.summary:
@@ -686,6 +727,7 @@ def main() -> int:
                 raise DemoIntegrityError("Phát hiện sai lệch mã băm SHA-256 trong các tệp kết quả gốc.")
             print_banner()
             step_2_baselines(ev)
+            print_default_rf_baselines(rf_rows)
             step_3_phase2_optimization(ev)
             step_4_official_test_g10(ev)
             return 0
@@ -693,12 +735,13 @@ def main() -> int:
         print_banner()
         step_1_problem_formulation(ev)
         step_2_baselines(ev)
+        print_default_rf_baselines(rf_rows)
         step_3_phase2_optimization(ev)
         step_4_official_test_g10(ev)
         ok = verify_all_artifact_checksums(verbose=True)
         if not ok:
             return 1
-        print_speaker_notes(ev)
+        print_speaker_notes(ev, rf_rows)
         return 0
 
     except DemoIntegrityError as exc:

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from hashlib import sha256
 import json
 import os
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Thread
 from urllib.parse import urlsplit
 
 from scripts import demo
@@ -20,8 +20,6 @@ ROOT = Path(__file__).resolve().parent
 ASSETS = ROOT / "web_demo"
 INFERENCE_SLOT = BoundedSemaphore(1)
 TRIALS_PATH = demo.PHASE2_RUN_DIR / "trials_summary.csv"
-DEFAULT_RF_DIR = ROOT / "results/scania_aps/rf_supplement/default_rf_20261127_02"
-DEFAULT_RF_METRICS = DEFAULT_RF_DIR / "metrics.json"
 
 ASSET_ROUTES = {
     "/": (ASSETS / "index.html", "text/html; charset=utf-8"),
@@ -100,28 +98,6 @@ def load_thresholds(best, saved_trial):
     return thresholds
 
 
-def load_default_rf_baselines(evidence):
-    manifest = demo.load_json_artifact(DEFAULT_RF_DIR / "manifest.json", "Manifest RF mặc định")
-    payload = DEFAULT_RF_METRICS.read_bytes()
-    if sha256(payload).hexdigest() != manifest["metrics.json"]:
-        raise demo.DemoIntegrityError("SHA-256 sai lệch ở kết quả RF mặc định.")
-    metrics = json.loads(payload)
-    params = metrics["parameters"]
-    if not metrics["validation_only"] or params["class_weight"] is not None:
-        raise demo.DemoIntegrityError("Phạm vi hoặc trọng số lớp của RF mặc định sai lệch.")
-    rows = []
-    for key, label in (
-        ("default_0_5", "RF mặc định"),
-        ("default_optimized_threshold", "RF mặc định + quét ngưỡng"),
-    ):
-        row = metrics["policies"][key]
-        demo.validate_policy_metrics(row, evidence["cost_fp_unit"], evidence["cost_fn_unit"], label)
-        if any(row[field] != evidence["p2_best"][field] for field in ("N", "P", "K")):
-            raise demo.DemoIntegrityError(f"Phân vùng Validation của {label} không khớp.")
-        rows.append({**row, "baseline_id": label, "policy_id": key})
-    return rows
-
-
 def load_dashboard():
     evidence = demo.load_and_validate_all_evidence()
     groups = (
@@ -147,7 +123,7 @@ def load_dashboard():
         "test": evidence["g10_test"],
         "thresholds": load_thresholds(best, saved_trial),
         "trials": load_trials(evidence),
-        "baselines": [*evidence["g4_rows"], *load_default_rf_baselines(evidence)],
+        "baselines": [*evidence["g4_rows"], *demo.load_default_rf_baselines(evidence)],
         "config": evidence["phase2_cfg"],
         "selected": selected,
         "integrity": integrity,
@@ -155,7 +131,7 @@ def load_dashboard():
             label: path.relative_to(ROOT).as_posix()
             for label, path in {
                 "Baseline G4": demo.G4_METRICS_PATH,
-                "Baseline RF mặc định": DEFAULT_RF_METRICS,
+                "Baseline RF mặc định": demo.DEFAULT_RF_METRICS,
                 "Optuna TPE": TRIALS_PATH,
                 "Ngưỡng Validation": demo.PHASE2_BEST_POLICY_PATH,
                 "Official Test": demo.G10_TEST_METRICS_PATH,
@@ -253,6 +229,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--verify", action="store_true", help="Verify artifacts and exit without starting the server")
+    parser.add_argument("--open-browser", action="store_true", help="Open the local Web Demo after binding the port")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
@@ -262,7 +239,10 @@ def main():
         print(f"PASS: {checked} artifacts; {len(data['trials'])} trials; {len(data['thresholds'])} Validation grid points.")
         if not args.verify:
             with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
-                print(f"Web Demo: http://localhost:{server.server_port} (Ctrl+C để dừng)", flush=True)
+                url = f"http://localhost:{server.server_port}"
+                print(f"Web Demo: {url} (Ctrl+C để dừng)", flush=True)
+                if args.open_browser:
+                    Thread(target=webbrowser.open, args=(url,), daemon=True).start()
                 server.serve_forever()
     except KeyboardInterrupt:
         return 0
