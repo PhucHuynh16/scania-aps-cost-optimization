@@ -51,4 +51,4 @@ Kho đã kèm 12 tệp dữ liệu UCI #421 và dữ liệu tiền xử lý G3. 
 
 Các lệnh thực nghiệm thật có cơ chế kiểm tra hồ sơ phê duyệt gắn với commit và đường dẫn dữ liệu. Bản ZIP dùng để kiểm và trình diễn số đã lưu. Tái chạy thí nghiệm cần checkout có lịch sử Git, đúng commit và lockfile của giai đoạn, manifest dữ liệu và quyền thực nghiệm tương ứng. Checkpoint bổ sung cho Live Prediction đã đi kèm. Máy chủ kiểm tra SHA-256 của checkpoint và preprocessor trước khi dự đoán.
 
-[Báo cáo](report/Bao_Cao_Scania_APS_FINAL.pdf) · [Lịch sử phát triển](docs/DEVELOPMENT_HISTORY.md)
+[Báo cáo PDF](report/Bao_Cao_Scania_APS_FINAL.pdf) · [Báo cáo Word](report/Bao_Cao_Scania_APS_FINAL.docx) · [Release v1.2](https://github.com/PhucHuynh16/scania-aps-cost-optimization/releases/tag/v1.2) · [Lịch sử phát triển](docs/DEVELOPMENT_HISTORY.md)

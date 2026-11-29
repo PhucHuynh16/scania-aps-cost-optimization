@@ -2,7 +2,9 @@
 
 Đồ án cá nhân môn Nhập môn Tối ưu hóa, Trường Đại học Văn Lang
 
-[Báo cáo PDF](report/Bao_Cao_Scania_APS_FINAL.pdf) · [Hướng dẫn chạy](HUONG_DAN_CHAY.md)
+[Báo cáo PDF](report/Bao_Cao_Scania_APS_FINAL.pdf) · [Báo cáo Word](report/Bao_Cao_Scania_APS_FINAL.docx) · [Hướng dẫn chạy](HUONG_DAN_CHAY.md) · [Release v1.2](https://github.com/PhucHuynh16/scania-aps-cost-optimization/releases/tag/v1.2)
+
+Bản v1.2 cập nhật báo cáo học thuật. Báo cáo gồm 25 trang vật lý, với 9 trang đầu, 11 trang nội dung chương, 1 trang tài liệu tham khảo và 4 trang phụ lục. Mô hình và kết quả thực nghiệm giữ nguyên.
 
 Trên Windows, nhấp đúp `run_demo.bat` ở thư mục gốc để mở Web Demo bằng Python 3.11.9 và lockfile Phase 2. [Hướng dẫn Web Demo](WEB_DEMO.md)
 
