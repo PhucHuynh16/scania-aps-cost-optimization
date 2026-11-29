@@ -2,7 +2,6 @@
 
 > **Dự án:** Tối ưu hóa chi phí bảo trì dự đoán hệ thống khí nén xe tải Scania APS (UCI 421)  
 > **Học phần:** Nhập môn Tối ưu hóa — HK1, Năm học 2026–2027 (Đại học Văn Lang)  
-> **Sinh viên:** Huỳnh Phúc  
 > **Mã nguồn chính thức:** [GitHub PhucHuynh16/scania-aps-cost-optimization](https://github.com/PhucHuynh16/scania-aps-cost-optimization)  
 > **Kho phát triển gốc (lịch sử Git):** [GitHub PhucHuynh16/Predictive-maintenance-cost-optimization](https://github.com/PhucHuynh16/Predictive-maintenance-cost-optimization) (commit: `93d2163e8a4bf31396eaa59b3098f3f6fdb4bf82`)  
 > **Trạng thái tập kiểm thử:** **Official Test (16.000 mẫu) ĐÃ ĐƯỢC ĐÁNH GIÁ ĐỘC LẬP TẠI G10 (Run `scania_g10_official_test_003`)** — Tiết kiệm **92.62%** chi phí, 0 lần tuning, thỏa mãn 100% ràng buộc.
