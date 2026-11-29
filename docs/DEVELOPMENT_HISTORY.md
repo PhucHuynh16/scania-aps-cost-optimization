@@ -14,3 +14,5 @@
 | 24/11/2026 | Chốt nội dung bàn giao và cập nhật demo | [93d2163](https://github.com/PhucHuynh16/Predictive-maintenance-cost-optimization/commit/93d2163e8a4bf31396eaa59b3098f3f6fdb4bf82) | Demo kiểm tra kết quả đã lưu, báo cáo và slide hoàn chỉnh |
 
 Lịch sử trên minh họa các mốc kỹ thuật có bằng chứng. Yêu cầu về tiến độ và lịch sử commit của repository nộp bài vẫn được giảng viên đánh giá theo Mục 4 và Mục 6 của đề bài.
+
+Theo tuần lịch, các mốc trên xuất hiện trong các khoảng 19–25/10, 26/10–01/11, 02–08/11, 09–15/11 và 23–29/11/2026. Hồ sơ Git này giúp đối chiếu quá trình làm đồ án. Việc nộp từng checkpoint được xác nhận qua LMS hoặc giảng viên.

@@ -23,10 +23,10 @@ Tệp nén phân phối từ UCI (`https://archive.ics.uci.edu/static/public/421
 |---|:---:|---|---|
 | `aps+failure+at+scania+trucks.zip` | 56.618.034 | `5504d0402f54faaf97ac0ca085a621645763f5cfea2eb29c592b057d43d4db89` | Tệp nén gốc tải từ UCI |
 | `aps_failure_training_set.csv` | 44.669.194 | `bb484302e3a3a1c8ef5e1f0129c4dc7cbd58f350867f95b575461ca21ab6b9da` | Tập phát triển gốc (60.000 mẫu, 171 cột) |
-| `aps_failure_test_set.csv` | 11.905.772 | `c56ab8aa32a0f670f5e7144bf0d53c7a7ea50549c7f66a8770281eb2ba2629b3` | Tập Official Test gốc (16.000 mẫu, 171 cột — nằm trong ZIP) |
+| `aps_failure_test_set.csv` | 11.943.558 | `2cdf6f7661c7b4c63333c93cdec36a3a82350176b604a2312cf82799fb2712f3` | Tập Official Test gốc (16.000 mẫu, 171 cột — nằm trong ZIP) |
 | `aps_failure_description.txt` | 4.874 | `57b1eb3c551a678ffc1c8112e5b34c566dd16457642563f58aeb3ca65beeb820` | Tài liệu mô tả thuộc tính gốc từ Scania |
 
-Mục Official Test trong bảng ghi thông tin nguồn từ hồ sơ thực nghiệm. Có thể kiểm tra ZIP gốc bằng SHA-256 ngay trên tệp nén.
+Dòng Official Test ghi kích thước và SHA-256 của byte CSV bên trong ZIP UCI. G10 xác minh SHA-256 của toàn bộ ZIP ngoài trước khi đọc đúng thành viên CSV. Hai mã băm áp dụng cho hai tệp khác nhau.
 
 SHA-256 của manifest thu thập và các tệp G3 tính trên toàn bộ tệp. Mã băm mảng trong manifest G3 tính trên nội dung và hình dạng mảng theo giao thức của pipeline.
 

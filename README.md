@@ -1,11 +1,12 @@
 # Predictive Maintenance Cost Optimization on Scania APS Trucks
 
-Đồ án cá nhân môn Nhập môn Tối ưu hóa, Trường Đại học Văn Lang  
-Huỳnh Phúc · MSSV 2474802010314
+Đồ án cá nhân môn Nhập môn Tối ưu hóa, Trường Đại học Văn Lang
 
-[Báo cáo PDF](report/BAO_CAO_CUOI_KY_SCANIA_APS.pdf) · [Slide PDF](slides/SLIDES_THUYET_TRINH_SCANIA_APS.pdf) · [Hướng dẫn chạy](HUONG_DAN_CHAY.md)
+[Báo cáo PDF](report/Bao_Cao_Scania_APS_FINAL.pdf) · [Hướng dẫn chạy](HUONG_DAN_CHAY.md)
 
-Từ thư mục gốc với Python 3.11.9, cài lockfile Phase 2 rồi chạy `python app.py`. Mở [localhost:8501](http://localhost:8501). [Hướng dẫn Web Demo](WEB_DEMO.md)
+Trên Windows, nhấp đúp `run_demo.bat` ở thư mục gốc để mở Web Demo bằng Python 3.11.9 và lockfile Phase 2. [Hướng dẫn Web Demo](WEB_DEMO.md)
+
+Bộ demo gồm 10 CSV để thử mẫu Validation, công suất Top‑K, dữ liệu thiếu, lô không nhãn và lỗi schema. [Bộ CSV trình diễn](WEB_DEMO.md#bộ-csv-trình-diễn)
 
 Demo trên terminal:
 
@@ -89,10 +90,10 @@ Trên lưới ngưỡng của Trial 16, $\tau=0{,}04$ cần 1.314 lượt kiểm
 
 ## How to Run
 
-Web Demo giữ các mục lịch sử và thêm dự đoán lô CSV bằng checkpoint Trial 16. Cài lockfile Phase 2 để dự đoán. Người dùng có thể đổi ngưỡng, giới hạn công suất theo tỷ lệ hoặc số lượt, xem chi phí khi có nhãn và xuất CSV. [Cách cài và chạy mẫu](WEB_DEMO.md)
+Web Demo giữ các mục lịch sử và thêm dự đoán lô CSV bằng checkpoint Trial 16. Người dùng có thể đổi ngưỡng, giới hạn công suất theo tỷ lệ hoặc số lượt, xem chi phí khi có nhãn và xuất CSV. Chạy lệnh sau trong PowerShell hoặc nhấp đúp tệp `run_demo.bat`. [Cách cài và chạy mẫu](WEB_DEMO.md)
 
 ```powershell
-python app.py
+.\run_demo.bat
 ```
 
 Demo trên terminal cũng dùng thư viện chuẩn Python. Chế độ verify kiểm tra 32 mã băm kết quả và tính nhất quán toán học.
@@ -119,10 +120,12 @@ python -m pip install -r configs/scania/phase2_requirements.lock.txt
 | [docs/](docs/) | Phân tích, quy trình và [lịch sử phát triển](docs/DEVELOPMENT_HISTORY.md) |
 | [figures/](figures/) | Đồ thị khảo sát dữ liệu, hội tụ và đánh đổi |
 | [notebooks/](notebooks/) | Notebook khảo sát dữ liệu |
-| [report/](report/) · [slides/](slides/) | Báo cáo và slide bảo vệ |
+| [report/](report/) | Bản báo cáo công khai |
 | [results/](results/) | Kết quả CSV/JSON và minh chứng kiểm tra |
 | [app.py](app.py) · [web_demo/](web_demo/) | Máy chủ cục bộ và giao diện Web Demo |
 | [scripts/](scripts/) · [src/](src/) · [tests/](tests/) | Lệnh chạy, mã nguồn và kiểm thử |
+
+[SHA-256 của 33 tệp bàn giao bộ demo](docs/demo-data-sha256.txt)
 
 ## Limitations
 
